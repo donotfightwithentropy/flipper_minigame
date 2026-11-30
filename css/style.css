@@ -1,0 +1,199 @@
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400;font-display:swap;
+  src:url("../assets/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"),url("../assets/fonts/pixelify-sans-latin-400-normal.woff") format("woff");}
+/*
+VOICE: an old handheld booting up and greeting you, terse and playful.
+IDEA: a retro game dialogue scene: dark screen, text box, speaker portrait, typed line.
+PICTURE: the pixel Flipper One device, drawn in pixel by pixel above the dialogue.
+COLOUR and TYPE: near-black #111114 with a faint 24px grid, Flipper orange #fe8200, white label; Pixelify Sans.
+LAYOUT: fixed 1600x900 stage from the Figma frame, scaled to fit any screen.
+*/
+:root{--bg:#111114;--or:#fe8200;--box:#1e1a14}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:24px 24px;overflow:hidden;font-family:"Pixelify Sans",ui-monospace,monospace;color:var(--or)}
+.viewport{position:fixed;inset:0;display:grid;place-items:center}
+.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.glow{position:absolute;left:308px;top:23px;width:983px;height:794px;background:radial-gradient(closest-side,rgba(254,130,0,.38),rgba(254,130,0,.1) 45%,rgba(254,130,0,0));opacity:0;transition:opacity 2.2s ease}
+.glow.on{opacity:1}
+canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
+#device{left:318px;top:120px;width:964px;height:420px}
+#hero{left:84px;top:581px;width:375px;height:271.4px;opacity:0}
+#hero.on{animation:pop .6s steps(6,end) forwards}
+.dialog{position:absolute;left:493px;top:633.5px;width:1023px;height:218px;opacity:0;transform:translateY(60px)}
+.dialog.on{animation:rise .5s steps(5,end) forwards}
+.box{position:absolute;left:0;top:34.5px;width:1023px;height:184px}
+.tag{position:absolute;left:40px;top:0;width:331px;height:49px;background:var(--box);border:6px solid var(--or);color:#fff;font-size:26px;line-height:37px;padding-left:10px;letter-spacing:.04em;z-index:1}
+.msg{position:absolute;left:40px;top:63px;width:800px;font-size:38px;line-height:1.1;white-space:pre-wrap;letter-spacing:.03em}
+.cur{display:inline-block;width:.55em;height:.9em;background:var(--or);vertical-align:-.08em;margin-left:2px;animation:blink 1s steps(1) infinite}
+.yep{position:absolute;left:872px;top:105px;width:120px;height:84px;padding:0;border:0;background:none;cursor:pointer;visibility:hidden;font:inherit}
+.yep.on{visibility:visible;animation:flick .45s steps(1) forwards,hop 3s linear 3s infinite}
+.yep svg{position:absolute;inset:0;width:120px;height:84px}
+.yep span{position:absolute;left:30px;right:0;top:40px;height:30px;font-size:38px;line-height:30px;color:#000;letter-spacing:.04em;text-align:center}
+.yep:hover span,.yep:focus-visible span{color:#fff}
+.yep:focus-visible{outline:none}
+.yep:focus-visible svg path{stroke:#fff;stroke-width:3}
+.yep:active{transform:translate(2px,2px)}
+.startbtn{position:absolute;left:670px;top:408px;width:260px;height:84px;padding:0;border:0;background:none;cursor:pointer;z-index:70}
+.startbtn svg{position:absolute;inset:0;width:100%;height:100%}
+.startbtn span{position:absolute;left:30px;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:38px "Pixelify Sans",ui-monospace,monospace;color:#000;letter-spacing:.06em}
+.startbtn:hover span,.startbtn:focus-visible span{color:#fff}
+.startbtn:focus-visible{outline:none}
+.startbtn:active{transform:translate(2px,2px)}
+.startbtn{animation:hop 3s linear 1.5s infinite}
+.startbtn.gone{display:none}
+.mute{position:fixed;right:14px;top:10px;background:none;border:0;font-size:22px;cursor:pointer;padding:8px;opacity:.45;filter:grayscale(1);z-index:60}
+.mute:hover{opacity:.9}
+.replay{position:fixed;right:14px;bottom:12px;background:none;border:0;color:rgba(255,255,255,.35);font:16px "Pixelify Sans",monospace;cursor:pointer;padding:10px;opacity:0;transition:opacity .4s}
+.replay.on{opacity:1}.replay:hover{color:#fff}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0}30%{opacity:1}45%{opacity:.2}60%,100%{opacity:1}}
+@keyframes flick{0%{opacity:1}20%{opacity:0}40%{opacity:1}60%{opacity:0}80%,100%{opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@keyframes hop{0%{translate:0 0;animation-timing-function:steps(1,end)}4%{translate:0 -5px;animation-timing-function:steps(1,end)}8%{translate:0 -10px;animation-timing-function:steps(1,end)}12%{translate:0 -5px;animation-timing-function:steps(1,end)}16%,100%{translate:0 0}}
+#hero,.dialog{z-index:10}
+.heroframe{position:absolute;left:60px;top:557px;width:423px;height:319px;z-index:9;visibility:hidden}
+.heroframe.on{visibility:visible;animation:flick .45s steps(1) forwards}
+.curtain{position:absolute;left:-3000px;right:-3000px;top:-2000px;height:5000px;background:#0a0a0c;z-index:5;transform:translateY(-5000px);visibility:hidden}
+.curtain.on{visibility:visible;animation:drop .42s forwards}
+@keyframes drop{0%{transform:translateY(-5000px);animation-timing-function:cubic-bezier(.55,0,1,.45)}78%{transform:translateY(0);animation-timing-function:ease-out}88%{transform:translateY(-18px);animation-timing-function:ease-in}100%{transform:translateY(0)}}
+#lab{left:0;top:0;width:1600px;height:900px;z-index:6}
+.spot{position:absolute;inset:0;width:1600px;height:900px;z-index:7;pointer-events:none}
+.spot polygon{pointer-events:none;fill:transparent;cursor:pointer}
+.spot.live:not(.done):not(.locked) polygon{pointer-events:all}
+.spot .frame,.spot .label{opacity:0}
+.spot.hover .frame,.spot.hover .label{animation:flick2 .3s steps(1) forwards}
+@keyframes flick2{0%{opacity:1}30%{opacity:0}60%,100%{opacity:1}}
+.spot .label text{font:24px "Pixelify Sans",ui-monospace,monospace;letter-spacing:.04em}
+.more{display:inline-block;margin-left:10px;color:var(--or);animation:blink .8s steps(1) infinite}
+/* task popup */
+.task{position:absolute;left:350px;top:250px;width:900px;height:300px;z-index:20;visibility:hidden}
+.task.on{visibility:visible;animation:taskin .5s steps(1) forwards}
+.task.off{visibility:visible;animation:popoff .35s steps(1) forwards}
+@keyframes taskin{0%{clip-path:inset(46% 0 46% 0)}20%{clip-path:inset(30% 0 30% 0)}40%{clip-path:inset(12% 0 12% 0)}60%,100%{clip-path:inset(0)}}
+@keyframes popoff{0%{clip-path:inset(0)}25%{clip-path:inset(15% 0 15% 0)}50%{clip-path:inset(35% 0 35% 0)}75%{clip-path:inset(48% 0 48% 0)}100%{clip-path:inset(50% 0 50% 0);visibility:hidden}}
+.task svg{position:absolute;inset:0;width:900px;height:300px}
+.task .tt{position:absolute;left:56px;right:40px;top:48px;white-space:nowrap;color:var(--or);font-size:38px;line-height:1.1;letter-spacing:.03em}
+.task .tb{position:absolute;left:56px;right:56px;top:116px;color:#fff;font-size:34px;line-height:1.25;letter-spacing:.02em}
+#accept{left:697px;top:584px;width:206px;z-index:20}
+#task2{top:250px}
+#accept2{left:560px;top:584px;width:206px;z-index:20}
+#accept2 svg{width:206px}
+#accept2 span{left:24px}
+#decline{left:820px;top:584px;width:231px;z-index:20}
+#decline svg{width:231px}
+#decline span{left:24px}
+#tasknote2{top:auto}
+#accept svg{width:206px}
+#accept span{left:24px}
+.tasknote{position:absolute;left:28px;top:24px;max-width:760px;z-index:20;padding:8px 14px 9px;background:rgba(30,26,20,.88);border-left:6px solid var(--or);color:#fff;font-size:20px;line-height:1.3;letter-spacing:.03em;visibility:hidden}
+.tasknote b{color:var(--or);font-weight:400}
+.tasknote .done{display:none;color:#3ddc5a;letter-spacing:.06em}
+.tasknote.complete .tt{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.tasknote.complete .done{display:inline}
+.visit{position:absolute;left:390px;top:300px;width:820px;height:96px;z-index:21;display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#fff;font-size:28px;letter-spacing:.03em;text-decoration:none;visibility:hidden}
+.visit svg{position:absolute;inset:0;width:100%;height:100%}
+.visit span{position:relative}
+.visit:hover span,.visit:focus-visible span{color:var(--or)}
+.visit:hover svg path:first-child,.visit:focus-visible svg path:first-child{fill:#fff}
+.visit:focus-visible{outline:none}
+.visit.on{visibility:visible;animation:taskin .5s steps(1) forwards}
+.tasknote.on{visibility:visible;animation:flick .45s steps(1) forwards}
+/* info popup (lab objects) */
+.info{position:absolute;left:350px;top:300px;width:900px;height:200px;z-index:20;visibility:hidden}
+.info.on{visibility:visible;animation:taskin .5s steps(1) forwards}
+.info.off{visibility:visible;animation:popoff .35s steps(1) forwards}
+.info svg{position:absolute;inset:0;width:900px;height:200px}
+.info .tb.small{font-size:29px;line-height:1.22}
+.info .tb{white-space:pre-line;position:absolute;left:56px;right:56px;top:0;bottom:0;display:flex;align-items:center;color:#fff;font-size:34px;line-height:1.25;letter-spacing:.02em}
+#gotit{left:697px;top:528px;width:206px;z-index:20}
+#gotit svg{width:206px}
+#gotit span{left:24px}
+#explore{left:685px;top:528px;width:231px;z-index:20}
+#explore svg{width:231px}
+#explore span{left:24px}
+/* inventory row in the device close-up */
+.invrow{position:absolute;left:415px;top:690px;width:770px;height:170px;display:flex;gap:30px}
+.inv{position:relative;width:170px;height:170px;visibility:hidden;touch-action:none}
+.inv.dragging img{opacity:.25}
+.inv img,.slot img{-webkit-user-drag:none;user-select:none}
+.dragghost{position:absolute;max-width:126px;max-height:126px;pointer-events:none;z-index:50;image-rendering:pixelated;transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 0 10px rgba(254,130,0,.6))}
+.inv>svg{position:absolute;inset:0;width:100%;height:100%}
+.inv img{position:absolute;inset:0;margin:auto;max-width:126px;max-height:126px;image-rendering:pixelated}
+.inv.on{visibility:visible;animation:taskin .4s steps(1) forwards}
+.inv.has{cursor:pointer}
+.inv.has:hover>svg path:first-child,.inv.sel>svg path:first-child{fill:#fff}
+.inv img.new{animation:flick .6s steps(1) forwards}
+/* found item view */
+.found{position:absolute;left:-3000px;right:-3000px;top:-2000px;bottom:-2000px;z-index:32;visibility:hidden}
+.found.on{visibility:visible}
+.found .back{position:absolute;inset:0;background:rgba(10,10,12,.94)}
+.found .in{position:absolute;left:3000px;top:2000px;width:1600px;height:900px}
+.found .glow2{position:absolute;left:450px;top:-60px;width:700px;height:700px;background:radial-gradient(closest-side,rgba(254,130,0,.3),rgba(254,130,0,0))}
+.found .pic{position:absolute;left:635px;top:40px;image-rendering:pixelated;visibility:hidden}
+.found .pic.on{visibility:visible}
+.found .msgbox{position:absolute;left:350px;top:510px;width:900px;height:150px;visibility:hidden}
+.found .msgbox.on{visibility:visible;animation:taskin .5s steps(1) forwards}
+.found .msgbox svg{position:absolute;inset:0;width:100%;height:100%}
+.found .msgbox div{position:absolute;inset:0 56px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;letter-spacing:.02em;text-align:center}
+#gotit2{left:697px;top:690px;width:206px}
+#gotit2 svg{width:206px}
+#gotit2 span{left:24px}
+.morelink{position:absolute;left:580px;top:796px;width:440px;height:62px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;letter-spacing:.02em;text-decoration:none;visibility:hidden}
+.morelink svg{position:absolute;inset:0;width:100%;height:100%}
+.morelink span{position:relative}
+.morelink:hover span,.morelink:focus-visible span{color:var(--or)}
+.morelink:hover svg path:first-child{fill:#fff}
+.morelink:focus-visible{outline:none}
+.morelink.on{visibility:visible;animation:flick .45s steps(1) forwards}
+/* safe close-up */
+.safeview{position:absolute;left:-3000px;right:-3000px;top:-2000px;bottom:-2000px;z-index:30;visibility:hidden}
+.safeview.on{visibility:visible}
+.safeview .back{position:absolute;inset:0;background:rgba(10,10,12,.94)}
+.safeview .in{position:absolute;left:3000px;top:2000px;width:1600px;height:900px}
+.safeview .glow2{position:absolute;left:420px;top:-60px;width:760px;height:760px;background:radial-gradient(closest-side,rgba(254,130,0,.32),rgba(254,130,0,0))}
+#safePic{left:522px;top:115px;width:555px;height:405px}
+#lockslot{position:absolute;left:600px;top:285px;width:170px;height:170px;visibility:hidden;cursor:pointer}
+#lockslot svg{position:absolute;inset:0;width:100%;height:100%}
+#lockslot.on{visibility:visible;animation:taskin .4s steps(1) forwards}
+#lockslot:hover>svg path:first-child,#lockslot.sel>svg path:first-child{fill:#fff}
+#lockslot.open{cursor:default}
+#lockslot.open>svg path:first-child{fill:#fe8200}
+#lockslot .st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--or);font-size:22px;letter-spacing:.04em;text-align:center}
+.safeview .invrow{position:absolute;left:415px;top:690px;width:770px;height:170px;display:flex;gap:30px}
+#linkSvg{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+#linkSvg line{stroke:#fff;stroke-width:6;stroke-linecap:square;stroke-dasharray:12 6}
+.safemsg{position:absolute;left:500px;top:540px;width:600px;height:110px;visibility:hidden}
+.safemsg svg{position:absolute;inset:0;width:100%;height:100%}
+.safemsg div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:38px;letter-spacing:.04em}
+.safemsg.on{visibility:visible;animation:taskin .4s steps(1) forwards}
+.safemsg.err div{color:#ff4b3a}
+#safeclose{position:absolute;right:56px;top:36px}
+/* device close-up (opened from "FLIPPER ONE is here") */
+.devview{position:absolute;left:-3000px;right:-3000px;top:-2000px;bottom:-2000px;z-index:30;visibility:hidden}
+.devview.on{visibility:visible}
+.devview .back{position:absolute;inset:0;background:rgba(10,10,12,.94)}
+.devview .in{position:absolute;left:3000px;top:2000px;width:1600px;height:900px}
+.devview .glow2{position:absolute;left:308px;top:13px;width:983px;height:794px;background:radial-gradient(closest-side,rgba(254,130,0,.38),rgba(254,130,0,.1) 45%,rgba(254,130,0,0))}
+#device2{left:318px;top:200px;width:964px;height:420px}
+.slot{position:absolute;top:325px;width:170px;height:170px;visibility:hidden}
+.slot svg{position:absolute;inset:0;width:100%;height:100%}
+.slot.on{visibility:visible;animation:taskin .4s steps(1) forwards}
+#slot1{left:615px} #slot2{left:815px}
+.slot{cursor:pointer}
+.slot img{position:absolute;inset:0;margin:auto;max-width:126px;max-height:126px;image-rendering:pixelated}
+.slot:not(.full):hover>svg path:first-child,.slot.sel>svg path:first-child{fill:#fff}
+.slot.full{cursor:default}
+#devLink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:2}
+#devLink line{stroke:#fff;stroke-width:6;stroke-linecap:square;stroke-dasharray:12 6}
+#devmsg{z-index:3}
+#confetti{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:4;image-rendering:pixelated}
+.slotlbl{position:absolute;bottom:583px;width:190px;padding:6px 4px 7px;white-space:normal;background:var(--box);border:6px solid var(--or);color:#fff;font-size:18px;line-height:1.15;letter-spacing:.01em;text-align:center;visibility:hidden;box-sizing:border-box;min-height:66px;display:flex;align-items:center;justify-content:center}
+.slotlbl.on{visibility:visible;animation:flick .45s steps(1) forwards}
+#lbl1{left:605px} #lbl2{left:805px}
+.devclose{position:absolute;right:56px;top:36px;width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;color:#fff;font:46px "Pixelify Sans",ui-monospace,monospace;line-height:66px}
+.devclose svg{position:absolute;inset:0;width:100%;height:100%}
+.devclose span{position:relative}
+.devclose:hover span,.devclose:focus-visible span{color:var(--or)}
+.devclose:focus-visible{outline:none}
+@media (prefers-reduced-motion: reduce){.slot.on{animation:none}}
+@media (prefers-reduced-motion: reduce){.task.on,.task.off{animation:none}.yep.on{animation:none}.curtain.on{animation:none;transform:none}}
